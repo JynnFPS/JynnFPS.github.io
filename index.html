@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Jynn, Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Libre+Baskerville&display=swap">
+<style>
+/* Same tokens as Morning Focus (~/MorningFocus/index.html), light mode only */
+:root{
+  --win:#F6F5F3;--panel:#FCFCFB;--card:#FFFFFF;--tint:#F6F5F2;--active:#ECEAE6;
+  --ink:#1C1B1A;--ink-2:#3A3937;--muted:#6F6E6B;--faint:#A3A19D;
+  --line:#ECEBE7;--line-2:#E0DED9;--hover:rgba(28,27,26,.035);
+  --purple:#7A5AF8;--lav-bg:#EFEAFF;--lav-ink:#6A48E6;
+  --green:#1F5D3F;--good:#2F7A52;--bad:#C2553D;--ochre:#B38B3F;
+  --on-ink:#FFFFFF;--check:#ADABA6;
+  --r:10px;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  --serif:"Baskerville","Libre Baskerville",Georgia,serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light;-webkit-font-smoothing:antialiased;scroll-padding-top:24px}
+body{margin:0;background:var(--win);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;letter-spacing:-.006em;font-optical-sizing:auto;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;background-image:var(--grain);background-size:220px;opacity:.07;mix-blend-mode:multiply}
+::selection{background:rgba(122,90,248,.16)}
+a{color:inherit}
+h1,h2,h3{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* frame */
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:50px 10px 14px;display:flex;flex-direction:column;gap:22px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:21px;font-weight:700;letter-spacing:-.025em}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--ink);position:relative;flex:none}
+.logo::after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:6px;border-radius:6px 6px 0 0;background:var(--win)}
+.pill{font-size:13px;font-weight:600;letter-spacing:0;color:var(--lav-ink);background:var(--lav-bg);border-radius:8px;padding:2px 9px;white-space:nowrap}
+.tabs{display:flex;flex-direction:column;gap:2px}
+.tab{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:var(--r);color:var(--ink);font-size:15.5px;font-weight:500;text-decoration:none}
+.tab svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab:hover{background:var(--hover)}
+.tab.active{background:var(--active)}
+.tab:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+.side-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
+.side-card h2{font-size:14.5px;font-weight:600;margin:0 0 10px;letter-spacing:-.005em}
+.progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 12px}
+.progress>div{height:100%;background:var(--green);border-radius:99px}
+.goals{list-style:none;padding:0;margin:0}
+.goals li{display:flex;align-items:flex-start;gap:11px;padding:7px 0;font-size:14px;line-height:1.4}
+.goals li.done span{color:var(--faint);text-decoration:line-through}
+.ck{width:20px;height:20px;border:1.6px solid var(--check);border-radius:50%;background:var(--card);flex:none;display:grid;place-items:center}
+.done .ck{background:var(--ink);border-color:var(--ink)}
+.done .ck::after{content:"";width:4px;height:8px;border:solid var(--on-ink);border-width:0 1.7px 1.7px 0;transform:translateY(-1px) rotate(45deg)}
+.side-foot{margin-top:auto;padding:0 12px;font-size:12.5px;color:var(--faint)}
+.main{margin:44px 8px 0 0;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0}
+.page{padding:44px 56px 80px;max-width:1240px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;padding:18px 12px 0;gap:12px}.tabs{flex-direction:row;flex-wrap:wrap}.tab{padding:8px 10px;font-size:14.5px}.side-card,.side-foot{display:none}.main{margin:10px 8px 0}.page{padding:32px 20px 64px}}
+
+/* type */
+.date{color:var(--muted);font-size:14px;margin-bottom:4px}
+h1{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.sec-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:56px 0 14px}
+.sec-label{font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.sec-note{font-size:13px;color:var(--muted)}
+
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:36px;align-items:start;margin-top:32px}
+.rail{display:grid;gap:24px}
+@media(max-width:1180px){.home{grid-template-columns:minmax(0,1fr)}}
+.quote{position:relative;overflow:hidden;margin:0;min-height:156px;padding:30px 36px 28px;border-radius:18px;color:#fff;display:grid;align-content:center;background:radial-gradient(60% 120% at 78% 55%,rgba(236,166,76,.85),transparent 60%),radial-gradient(40% 80% at 100% 0%,rgba(120,62,30,.9),transparent 70%),linear-gradient(100deg,#0C2326 0%,#143235 38%,#3A3022 66%,#8A5A2A 100%)}
+.quote::before{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:200px;opacity:.35;mix-blend-mode:overlay;pointer-events:none}
+.quote::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,20,22,.55),transparent 70%);pointer-events:none}
+.quote>*{position:relative;z-index:1}
+.quote blockquote{margin:0;max-width:760px;font-family:var(--serif);font-size:31px;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.quote figcaption{margin-top:10px;font-size:15px;color:rgba(255,255,255,.86)}
+.qactions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
+.qactions .btnw{text-decoration:none;background:#fff;color:#1C1B1A;font-size:14px;font-weight:500;padding:8px 16px;border-radius:var(--r)}
+.qactions .btnw:hover{background:#F3F2EF}
+.qactions .lnk{font-size:14px;color:rgba(255,255,255,.78);text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px}
+.qactions .lnk:hover{color:#fff;text-decoration-color:#fff}
+@media(max-width:600px){.quote{padding:26px 22px}.quote blockquote{font-size:25px}}
+.rcard{background:var(--tint);border:1px solid var(--line);border-radius:18px;padding:26px 30px}
+.rcard.stats{padding:18px 22px}
+.dayline{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line-2)}
+.dl-top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:500;margin-bottom:9px}
+.dl-top span:last-child{font-weight:400;color:var(--muted)}
+.daybar{height:5px;background:var(--line);border-radius:99px;overflow:hidden}
+.daybar>div{height:100%;background:var(--purple);border-radius:99px}
+.slines{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.sline{font-size:13.5px;color:var(--muted);line-height:1.25}
+.sline b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;margin:0 0 2px;color:var(--ink);letter-spacing:-.02em}
+.sline:nth-child(odd){border-right:1px solid var(--line-2)}
+.rcard h2{font-size:19px;font-weight:600;letter-spacing:-.015em}
+.rcard .sub{font-size:14.5px;color:var(--ink-2);margin:6px 0 0}
+
+/* tables, the same time-column list as Morning Focus */
+.table{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.trow{display:grid;grid-template-columns:148px minmax(0,1fr);gap:24px;align-items:start;padding:20px 24px}
+.trow+.trow{border-top:1px solid var(--line)}
+.trow .k{color:var(--muted);font-size:14.5px;padding-top:1px}
+.trow .v{font-size:15.5px}
+@media(max-width:640px){.trow{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 18px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips span{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line-2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.st{font-size:13px;font-weight:600;border-radius:8px;padding:2px 9px;white-space:nowrap}
+.st.live{color:var(--good);background:rgba(47,122,82,.12)}
+.st.build{color:var(--ochre);background:rgba(179,139,63,.14)}
+.st.done{color:var(--muted);background:var(--active)}
+.mock-note{font-size:12.5px;color:var(--faint);margin-top:8px}
+
+/* project blocks */
+.bld{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start}
+.bld+.bld{border-top:1px solid var(--line);margin-top:44px;padding-top:44px}
+.bld.flip>:first-child{order:2}
+.ttl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bld h2{font-family:var(--serif);font-weight:400;font-size:34px;letter-spacing:-.02em;line-height:1.15}
+.bld .lede{color:var(--ink-2);font-size:16px;margin:10px 0 18px;max-width:620px}
+@media(max-width:1000px){.bld{grid-template-columns:minmax(0,1fr)}.bld.flip>:first-child{order:0}}
+.stage{background:var(--win);border:1px solid var(--line-2);border-radius:16px;padding:22px;display:grid;place-items:center;gap:14px}
+
+/* Morning Focus mock */
+.win{background:var(--win);border:1px solid var(--line-2);border-radius:16px;padding:0 10px 10px;overflow:hidden}
+.bar{display:flex;gap:7px;padding:12px 4px}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--line-2)}
+.island{margin:0 auto 12px;width:min(100%,440px);background:#000;color:#F5F5F4;border-radius:0 0 28px 28px;padding:18px 26px 22px;animation:drop 1.2s cubic-bezier(.32,.72,0,1) both}
+@keyframes drop{from{transform:translateY(-30%) scaleY(.7);opacity:0}}
+.itop{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#B9AAFF}
+.itop .dot{width:8px;height:8px;border-radius:50%;background:#8F78FF;animation:ping 1.8s infinite}
+.itop .clk{margin-left:auto;color:rgba(255,255,255,.45);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(143,120,255,.6)}70%,100%{box-shadow:0 0 0 8px rgba(143,120,255,0)}}
+.island h3{margin:10px 0 4px;font-size:21px;font-weight:650;letter-spacing:-.022em;line-height:1.2;text-wrap:balance}
+.island p{margin:0;color:rgba(255,255,255,.62);font-size:14px}
+.ibtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.ibtn span{height:40px;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.1);font-size:13.5px;font-weight:500;white-space:nowrap;padding:0 6px}
+.ibtn span:first-child{background:#fff;color:#0A0A0B;font-weight:600}
+.win .table{border-radius:14px}
+.win .trow{grid-template-columns:84px minmax(0,1fr);gap:14px;padding:13px 16px;font-size:14.5px}
+.win .trow .k{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.win .trow .v{display:flex;gap:10px;align-items:center;font-size:14.5px}
+.win .trow.done .v span{color:var(--faint);text-decoration:line-through}
+.win .trow.late .k{color:var(--bad)}
+.tfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:var(--tint);font-size:13px;color:var(--muted)}
+.tfoot .daybar{flex:1}
+
+/* scanner mock */
+.phone{width:min(100%,290px);background:#111;border-radius:36px;padding:9px;box-shadow:0 18px 40px -18px rgba(28,27,26,.45)}
+.scr{background:var(--card);border-radius:28px;overflow:hidden}
+.cam{position:relative;height:150px;background:linear-gradient(160deg,#cdb590,#ab8c60 60%,#8c6e47);overflow:hidden}
+.cam .lbl{position:absolute;left:50%;top:50%;width:150px;transform:translate(-50%,-50%) rotate(-3deg);background:#fff;border-radius:4px;padding:8px 10px 6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cam .lbl i{display:block;height:3px;background:#ddd;margin:0 0 4px;border-radius:2px}
+.cam .lbl i:nth-child(2){width:60%}
+.bars{height:30px;margin-top:6px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 6px,#111 6px 9px,#fff 9px 10px)}
+.cam .frame{position:absolute;inset:26px 40px;border:2px solid rgba(255,255,255,.9);border-radius:12px}
+.cam .laser{position:absolute;left:40px;right:40px;height:2px;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;top:50%;animation:scan 2.2s ease-in-out infinite alternate}
+@keyframes scan{from{top:32%}to{top:68%}}
+.scr .hd{padding:12px 14px 6px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.scr .hd b{color:var(--ink);font-weight:600}
+.items{list-style:none;margin:0;padding:0 8px 10px}
+.items li{display:flex;align-items:center;gap:10px;padding:8px 6px;font-size:13px;border-top:1px solid var(--line)}
+.items li small{margin-left:auto;color:var(--faint);font-variant-numeric:tabular-nums}
+.items .ck{width:18px;height:18px}
+.items li.now{background:var(--lav-bg);border-radius:10px;border-top-color:transparent}
+.items li.now span{color:var(--lav-ink);font-weight:600}
+.ext{width:min(100%,290px);display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--ink-2)}
+.ext .pz{width:22px;height:22px;border-radius:6px;background:var(--ink);flex:none;position:relative}
+.ext .pz::after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:6px;border-radius:6px 6px 0 0;background:var(--card)}
+.ext b{margin-left:auto;color:var(--good);font-weight:600;white-space:nowrap}
+
+
+/* SEO scorecard */
+.score{place-items:stretch;padding:22px 24px}
+.sc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.sc-head b{font-size:14px;color:var(--ink);font-weight:600}
+.sc-head span{display:flex;align-items:center;gap:6px}
+.sc-head i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-left:6px}
+.k1,.b1{background:var(--purple)}.k2,.b2{background:var(--ochre)}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:200px;margin-top:16px;padding:0 4px;border-bottom:1px solid var(--line-2);background:repeating-linear-gradient(to top,transparent 0 39px,var(--line) 39px 40px)}
+.grp{display:grid;grid-template-rows:1fr auto;height:100%;position:relative}
+.pair{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.pair div{width:min(26px,40%);height:calc(var(--v) * 10%);border-radius:5px 5px 0 0;position:relative}
+.pair em{position:absolute;top:-19px;left:0;right:0;text-align:center;font:600 12.5px var(--sans);font-style:normal;color:var(--ink-2)}
+.grp span{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);white-space:nowrap}
+.grp.me span{color:var(--ink);font-weight:600}
+.grp:not(.me) .pair div{opacity:.45}
+.next{margin:44px 0 0;padding:14px 0 0 18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.next li{margin:3px 0}.next li::marker{color:var(--faint)}
+
+/* Discord mock (light theme) */
+.dc{width:100%;background:#fff;border:1px solid var(--line-2);border-radius:14px;padding:6px 0 12px;font-size:13.5px;color:#313338;overflow:hidden}
+.dc-ch{display:flex;align-items:center;gap:6px;padding:8px 16px 10px;border-bottom:1px solid #EBEDEF;font-weight:600;color:#060607;margin-bottom:6px}
+.dc-ch span{color:#80848E;font-size:18px;font-weight:500;line-height:1}
+.dc-msg{display:flex;gap:12px;padding:6px 16px}
+.dc-msg.dim{opacity:.6}
+.dc .av{width:34px;height:34px;border-radius:50%;flex:none}
+.dc .a1{background:#E8A87C}.dc .a2{background:#85C7B8}.dc .a3{background:var(--ink);width:16px;height:16px}
+.dc .bot{background:#0A0A0B;position:relative}
+.dc .bot::after{content:"";position:absolute;inset:10px;border:2px solid #fff;border-radius:50%;border-right-color:transparent;transform:rotate(-30deg)}
+.dc .nm{font-weight:600;color:#060607;display:flex;align-items:center;gap:6px}
+.dc .nm small{font-weight:400;color:#80848E;font-size:11.5px}
+.dc .dc-app{font-size:10px;font-weight:600;background:#5865F2;color:#fff;border-radius:4px;padding:0 4px;line-height:15px}
+.dc p{margin:2px 0 0;line-height:1.45}
+.dc-use{display:flex;align-items:center;gap:6px;padding:8px 16px 0 62px;font-size:12.5px;color:#5C5E66}
+.dc-use b{color:#060607;font-weight:600}
+.dc-use code{font:500 12.5px var(--mono);color:#5865F2}
+.dc-btns{display:flex;gap:8px;margin-top:8px}
+.dc-btns span{font-size:13px;font-weight:500;padding:5px 14px;border-radius:4px;background:#E3E5E8;color:#313338}
+.dc-btns span:last-child{background:#5865F2;color:#fff}
+.eph{margin-top:6px;font-size:11.5px;color:#80848E}
+.dc-cmds{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0;margin-top:8px;border-top:1px solid #EBEDEF}
+.dc-cmds span{font:500 12px var(--mono);color:#5865F2;background:#F2F3F5;border-radius:4px;padding:2px 7px}
+
+/* Split Scanner mock */
+.splits{width:100%;display:grid;gap:10px}
+.sc{background:var(--card);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px 12px 16px;font-size:13px;position:relative;overflow:hidden}
+.sc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--good)}
+.sc.dn::before{background:var(--bad)}.sc.un::before{background:var(--check)}
+.sc .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sc .tk{font-weight:700;font-size:15px;letter-spacing:.01em}
+.sc .co{color:var(--muted)}
+.sc .tag{margin-left:auto;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;color:var(--good);background:rgba(47,122,82,.12)}
+.sc.dn .tag{color:var(--bad);background:rgba(194,85,61,.12)}
+.sc.un .tag{color:var(--muted);background:var(--active)}
+.sc .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;color:var(--muted);font-size:11.5px}
+.sc .meta b{display:block;color:var(--ink);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.conf{height:4px;background:var(--line);border-radius:99px;margin-top:10px;overflow:hidden}.conf>div{height:100%;background:var(--good)}
+.sc.dn .conf>div{background:var(--bad)}.sc.un .conf>div{background:var(--check)}
+.sc .why{margin-top:8px;color:var(--ink-2);font-size:12.5px}
+
+/* smaller projects */
+.prow{display:grid;grid-template-columns:148px minmax(0,1fr);gap:24px;padding:22px 24px}
+.prow+.prow{border-top:1px solid var(--line)}
+.prow h3{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.prow p{margin:4px 0 10px;color:var(--ink-2)}
+.prow ul{margin:0;padding-left:18px;color:var(--ink-2)}
+.prow li{margin:4px 0}
+.prow li::marker{color:var(--faint)}
+@media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr);gap:10px;padding:18px}}
+
+.closing{margin-top:56px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="logo"></span>Jynn <span class="pill">Builder</span></div>
+  <nav class="tabs">
+    <a class="tab active" href="#top"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3 6 14M14 6l1.3-1.3"/></svg>Today</a>
+    <a class="tab" href="#morning-focus"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.6 1.6"/></svg>Morning Focus</a>
+    <a class="tab" href="#recent"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M3 8h14M7 4v4"/></svg>Recent builds</a>
+    <a class="tab" href="#work"><svg viewBox="0 0 20 20"><path d="M4 5.5h12M4 10h12M4 14.5h8"/></svg>More projects</a>
+    <a class="tab" href="#contact"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h13v9h-13z"/><path d="m3.8 6 6.2 5 6.2-5"/></svg>Contact</a>
+  </nav>
+  <div class="side-card">
+    <h2>Shipping this month</h2>
+    <div class="progress"><div style="width:50%"></div></div>
+    <ul class="goals">
+      <li class="done"><i class="ck"></i><span>Morning Focus v1</span></li>
+      <li class="done"><i class="ck"></i><span>Notch island for check-ins</span></li>
+      <li><i class="ck"></i><span>Deal Radar alerts live</span></li>
+      <li><i class="ck"></i><span>Editing platform launch</span></li>
+    </ul>
+  </div>
+  <div class="side-foot">Glendale, CA</div>
+</aside>
+
+<main class="main" id="top"><div class="page">
+
+<section>
+  <div class="date">December 2026</div>
+  <h1>Hey, I'm Jynn.</h1>
+  <div class="home">
+    <figure class="quote">
+      <blockquote>“Most of what I build started as a problem in one of my own businesses.”</blockquote>
+      <figcaption>Jynn, 22, founder of Jynn Holding</figcaption>
+      <div class="qactions"><a class="btnw" href="#morning-focus">See Morning Focus</a><a class="lnk" href="https://x.com/Jynnscales">@Jynnscales on X</a></div>
+    </figure>
+    <div class="rail">
+      <section class="rcard stats">
+        <div class="dayline">
+          <div class="dl-top"><span>Shipping this month</span><span>2 of 4 done</span></div>
+          <div class="daybar"><div style="width:50%"></div></div>
+        </div>
+        <div class="slines">
+          <div class="sline"><b>8</b>projects on this page</div>
+          <div class="sline"><b>3</b>apps in Morning Focus</div>
+          <div class="sline"><b>+4</b>AI answer score after one rebuild</div>
+          <div class="sline"><b>5</b>sources in Split Scanner</div>
+        </div>
+      </section>
+      <section class="rcard">
+        <h2>About me</h2>
+        <p class="sub">I build bots, automations, Mac apps and research agents, mostly with Claude Code, and Grok for research. My repos are private because a lot of them run live businesses, so this page walks through how each one works instead.</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section id="morning-focus">
+  <div class="sec-head"><span class="sec-label">Newest build</span><span class="pill">December 2026</span></div>
+  <div class="bld">
+    <div>
+      <div class="ttl"><h2>Morning Focus</h2><span class="st live">Using it daily</span></div>
+      <p class="lede">I kept opening my laptop and losing the first hour. So I built an app that opens every morning before anything else and makes me write down my three priorities for the day. When each deadline comes, it asks if the thing is done. If I keep saying "not yet", it locks the screen.</p>
+      <div class="table">
+        <div class="trow"><div class="k">Server</div><div class="v">A small Python server on my Mac. It serves the app, saves everything to JSON with a backup each day, and runs the timers for the check-ins.</div></div>
+        <div class="trow"><div class="k">Lock screen</div><div class="v">A native Swift window that takes over the screen. Cmd-Tab, Cmd-Q, the Dock and Force Quit don't work until I mark the priority done. There's an emergency key combo in case something breaks.</div></div>
+        <div class="trow"><div class="k">Menu bar</div><div class="v">A second Swift app with a focus timer, rain, brown noise and ocean sounds made in code, and Ctrl-Opt-N to drop a thought into an inbox from anywhere.</div></div>
+        <div class="trow"><div class="k">Notch island</div><div class="v">Questions drop down out of the MacBook notch. If I'm on a call, it waits until I'm off before asking.</div></div>
+        <div class="trow"><div class="k">Check-ins</div><div class="v">5 to 10 a day at random times, only while I'm actually at the computer. If I say I'm distracted, the next one comes sooner.</div></div>
+        <div class="trow"><div class="k">Hooked into</div><div class="v">My calendar, Apple Reminders (both ways), Spotify or Apple Music for a focus playlist, and Do Not Disturb.</div></div>
+        <div class="trow"><div class="k">Insights</div><div class="v">Logs which app is open during a focus session, so I can see where the time actually went. Plus streaks and a weekly recap.</div></div>
+      </div>
+      <div class="chips"><span>Python</span><span>Swift</span><span>AppKit</span><span>JavaScript</span><span>Shortcuts</span></div>
+    </div>
+    <div>
+      <div class="win" role="img" aria-label="Mockup of Morning Focus: the notch island asks if a priority is done, above today's list">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="island">
+          <div class="itop"><span class="dot"></span>It's past 2:00 PM<span class="clk">2:04 PM</span></div>
+          <h3>Is "Send the editing proposal" done?</h3>
+          <p>You said this would be finished by now.</p>
+          <div class="ibtn"><span>Yes, it's done</span><span>Not yet</span><span>Not now</span></div>
+        </div>
+        <div class="table">
+          <div class="trow done"><div class="k">9:30 AM</div><div class="v"><i class="ck"></i><span>Reconcile inventory</span></div></div>
+          <div class="trow done"><div class="k">11:00 AM</div><div class="v"><i class="ck"></i><span>Ship Deal Radar ASIN matcher</span></div></div>
+          <div class="trow late"><div class="k">2:00 PM</div><div class="v"><i class="ck"></i><span>Send the editing proposal</span></div></div>
+          <div class="tfoot"><span>2 of 3 done</span><div class="daybar"><div style="width:58%"></div></div><span>9h 56m left today</span></div>
+        </div>
+      </div>
+      <div class="mock-note">Mockup based on the real app. The tasks are examples.</div>
+    </div>
+  </div>
+</section>
+
+<section id="recent">
+  <div class="sec-head"><span class="sec-label">Recent builds</span></div>
+
+  <div class="bld">
+    <div>
+      <div class="ttl"><h2>Package receiving system</h2><span class="st build">In build</span></div>
+      <p class="lede">For a warehouse that receives Amazon orders on behalf of clients. Every box gets checked against what was actually ordered before it's marked received, and each client logs in to see their own shipments and invoices.</p>
+      <div class="table">
+        <div class="trow"><div class="k">Order import</div><div class="v">A Chrome extension that reads the Amazon order history page and sends each order over: order number, tracking number (AMZL, UPS or USPS), and every item with its ASIN and quantity.</div></div>
+        <div class="trow"><div class="k">Scanning</div><div class="v">Scan the shipping label with a phone to pull up the order, then scan each item in the box. Once everything's there, it marks the box done and loads the next one.</div></div>
+        <div class="trow"><div class="k">Bad labels</div><div class="v">If a barcode won't scan, it reads the printed tracking number with OCR. Items it doesn't recognize get looked up by UPC.</div></div>
+        <div class="trow"><div class="k">Client portal</div><div class="v">Clients log in to track shipments step by step, request freight quotes, download bills of lading and proof of delivery, and see their invoices.</div></div>
+        <div class="trow"><div class="k">Admin</div><div class="v">I set up client accounts and invoices from an admin page. Inventory also syncs to a Google Sheet for the team.</div></div>
+      </div>
+      <div class="chips"><span>Next.js</span><span>Postgres</span><span>Prisma</span><span>Chrome extension</span><span>Barcode scanning</span><span>OCR</span><span>Google Sheets API</span></div>
+    </div>
+    <div>
+      <div class="stage" role="img" aria-label="Mockup of the scanner: a phone reads a shipping label while the item checklist fills in">
+        <div class="phone"><div class="scr">
+          <div class="cam"><div class="lbl"><i></i><i></i><div class="bars"></div></div><div class="frame"></div><div class="laser"></div></div>
+          <div class="hd"><span>Box <b>4 of 12</b></span><span>Order 113-…4471</span></div>
+          <ul class="items">
+            <li class="done"><i class="ck"></i><span>Wireless earbuds</span><small>2/2</small></li>
+            <li class="done"><i class="ck"></i><span>Phone case, black</span><small>1/1</small></li>
+            <li class="now"><i class="ck"></i><span>USB-C cable</span><small>1/3</small></li>
+            <li><i class="ck"></i><span>Desk lamp</span><small>0/1</small></li>
+          </ul>
+        </div></div>
+        <div class="ext"><span class="pz"></span>38 orders found<b>Sent</b></div>
+      </div>
+      <div class="mock-note">Mockup based on the real app. Items and numbers are examples.</div>
+    </div>
+  </div>
+
+  <div class="bld flip">
+    <div>
+      <div class="ttl"><h2>SEO research team on Grok</h2><span class="st live">Live</span></div>
+      <p class="lede">I do SEO and AI-search work for local businesses, and the research side runs on Grok. A lead agent splits each audit between specialist agents. They read the client's actual code and check the competitors, then hand me a ranked list of fixes I paste straight into Claude Code. Once the fixes ship, it scores the new build again.</p>
+      <div class="table">
+        <div class="trow"><div class="k">Lead agent</div><div class="v">An "SEO Research Lead" that hands the job to three specialists (technical SEO, AI visibility and content), then merges what they find into one scorecard.</div></div>
+        <div class="trow"><div class="k">Reads the code</div><div class="v">The agents read the site's repo through GitHub and cite the file and line for every finding, so nothing is a guess.</div></div>
+        <div class="trow"><div class="k">Competitors</div><div class="v">Pulls competitors' pages, sitemaps and robots files, then scores everyone on the same rubric: 8 checks for Google and 7 for getting named in AI answers.</div></div>
+        <div class="trow"><div class="k">Fix loop</div><div class="v">Each audit ends with fixes ranked by impact, written to paste into Claude Code. After they ship, it re-scores that exact commit and tracks which fixes landed.</div></div>
+        <div class="trow"><div class="k">Knowledge base</div><div class="v">A 230 KB research doc built from Google's own documentation, with every claim marked as either stated by Google or industry opinion.</div></div>
+        <div class="trow"><div class="k">For the client</div><div class="v">Turns all of it into a plain-English update, a score graphic and a 30/60/90 day plan the owner can actually read.</div></div>
+      </div>
+      <div class="chips"><span>Grok</span><span>Multi-agent</span><span>GitHub</span><span>Schema.org</span><span>llms.txt</span><span>Claude Code</span></div>
+    </div>
+    <div>
+      <div class="stage score" role="img" aria-label="Scorecard: the old site scored 5 for SEO and 4 for AI answers, the rebuild scored 8 and 8, competitor A 8 and 7, competitor B 4 and 4">
+        <div class="sc-head"><b>SEO and AI answer scorecard</b><span><i class="k1"></i>Google<i class="k2"></i>AI answers</span></div>
+        <div class="chart">
+          <div class="grp"><div class="pair"><div class="b1" style="--v:5"><em>5</em></div><div class="b2" style="--v:4"><em>4</em></div></div><span>Old site</span></div>
+          <div class="grp me"><div class="pair"><div class="b1" style="--v:8"><em>8</em></div><div class="b2" style="--v:8"><em>8</em></div></div><span>Rebuild</span></div>
+          <div class="grp"><div class="pair"><div class="b1" style="--v:8"><em>8</em></div><div class="b2" style="--v:7"><em>7</em></div></div><span>Competitor A</span></div>
+          <div class="grp"><div class="pair"><div class="b1" style="--v:4"><em>4</em></div><div class="b2" style="--v:4"><em>4</em></div></div><span>Competitor B</span></div>
+        </div>
+        <ol class="next"><li>Ship 3 more rental guides</li><li>Short answer box under the homepage headline</li><li>Get named on Yelp, local "best of" lists and press</li></ol>
+      </div>
+      <div class="mock-note">Real scores from one client's site rebuild, scored 1 to 10. Names hidden.</div>
+    </div>
+  </div>
+
+  <div class="bld">
+    <div>
+      <div class="ttl"><h2>Grok Bot in Discord</h2><span class="st live">Live</span></div>
+      <p class="lede">A private Discord bot wired to my Grok Bot setup. I type /grok in any channel, it reads that channel for context, hands the job to the right Grok bot, and posts the answer back in Discord. It works the other way too: when I ask one of my Grok bots about my Discord, it goes and reads it.</p>
+      <div class="table">
+        <div class="trow"><div class="k">/grok</div><div class="v">Ask anything from any chat. It searches the web, my notes and files from my other bots, and can look through my Discord too.</div></div>
+        <div class="trow"><div class="k">/ask</div><div class="v">Sends a question to one of my specialist bots (wellness, SEO, UGC, wholesale or web) and brings the answer back.</div></div>
+        <div class="trow"><div class="k">Vault</div><div class="v">/save drops a link or note into my knowledge vault, which gets sorted every night. /query searches it and /recap sums up my week by topic.</div></div>
+        <div class="trow"><div class="k">Reminders</div><div class="v">/remind, /reminders and /unremind, plus a /settings panel for private or public replies, link previews and timezone.</div></div>
+        <div class="trow"><div class="k">Right-click</div><div class="v">Pick "Ask Grok" on any message to summarize it, explain it or look something up from it. Every answer has Reply and Share buttons.</div></div>
+        <div class="trow"><div class="k">Rules</div><div class="v">Only I can use it, and answers stay private until I hit Share. It only reads, so it never posts, buys or changes anything on its own. Runs 24/7 in the cloud.</div></div>
+      </div>
+      <div class="chips"><span>Grok Bot</span><span>Discord slash commands</span><span>Context menus</span><span>Knowledge vault</span><span>Cloud hosted</span></div>
+    </div>
+    <div>
+      <div class="stage" role="img" aria-label="Mockup of Discord: Jynn runs /grok in a channel and the bot answers privately with Reply and Share buttons">
+        <div class="dc">
+          <div class="dc-ch"><span>#</span>ugc-team</div>
+          <div class="dc-msg dim"><span class="av a1"></span><div><div class="nm">editor<small>9:12 AM</small></div><p>pushing the launch to monday, first 3 videos are almost done</p></div></div>
+          <div class="dc-msg dim"><span class="av a2"></span><div><div class="nm">creator<small>9:14 AM</small></div><p>works for me, brief is pinned</p></div></div>
+          <div class="dc-use"><span class="av a3"></span><b>Jynn</b> used <code>/grok</code></div>
+          <div class="dc-msg"><span class="av bot"></span><div>
+            <div class="nm">Grok Bot<span class="dc-app">APP</span><small>9:20 AM</small></div>
+            <p>From the last 40 messages here: launch moved to Monday. The first 3 videos are almost done and the brief is pinned. Nobody has confirmed captions yet.</p>
+            <div class="dc-btns"><span>Reply</span><span>Share</span></div>
+            <div class="eph">Only you can see this</div>
+          </div></div>
+          <div class="dc-cmds"><span>/grok</span><span>/ask</span><span>/save</span><span>/query</span><span>/recap</span><span>/remind</span></div>
+        </div>
+      </div>
+      <div class="mock-note">Mockup. The chat is an example.</div>
+    </div>
+  </div>
+
+  <div class="bld flip">
+    <div>
+      <div class="ttl"><h2>Split Scanner</h2><span class="st done">Built</span></div>
+      <p class="lede">When a company does a reverse split, the filing says what happens to leftover fractional shares. Some round up to a whole share, some pay cash. This finds new reverse splits within minutes and pulls that answer out, so nobody has to read the filing.</p>
+      <div class="table">
+        <div class="trow"><div class="k">Sources</div><div class="v">SEC EDGAR (8-K and 6-K filings) plus four news and data sites, checked every 15 minutes.</div></div>
+        <div class="trow"><div class="k">Details</div><div class="v">Grabs the article and the filing, then fills in the ratio, exchange, effective date and current price.</div></div>
+        <div class="trow"><div class="k">Rounding</div><div class="v">An LLM reads the filing and labels it rounds up, cash, or not stated, with a confidence score and a short reason. Without an API key, a rules-based version does it instead.</div></div>
+        <div class="trow"><div class="k">Where it shows up</div><div class="v">A private dashboard with filters and search, and a Discord bot that posts each new one.</div></div>
+      </div>
+      <div class="chips"><span>Next.js</span><span>TypeScript</span><span>SEC EDGAR</span><span>Scraping</span><span>LLM</span><span>SQLite</span><span>Discord</span></div>
+    </div>
+    <div>
+      <div class="stage" role="img" aria-label="Mockup of Split Scanner cards">
+        <div class="splits">
+          <div class="sc"><div class="top"><span class="tk">ABCD</span><span class="co">Example Bio Inc.</span><span class="tag">Rounds up</span></div>
+            <div class="meta"><div>Ratio<b>1 : 20</b></div><div>Effective<b>Dec 12</b></div><div>Source<b>8-K</b></div></div>
+            <div class="conf"><div style="width:92%"></div></div><div class="why">Filing says fractional shares round up to the next whole share.</div></div>
+          <div class="sc dn"><div class="top"><span class="tk">WXYZ</span><span class="co">Sample Energy Corp.</span><span class="tag">Pays cash</span></div>
+            <div class="meta"><div>Ratio<b>1 : 50</b></div><div>Effective<b>Dec 15</b></div><div>Source<b>6-K</b></div></div>
+            <div class="conf"><div style="width:84%"></div></div></div>
+          <div class="sc un"><div class="top"><span class="tk">QRST</span><span class="co">Demo Holdings</span><span class="tag">Not stated</span></div>
+            <div class="meta"><div>Ratio<b>1 : 10</b></div><div>Effective<b>TBD</b></div><div>Source<b>News</b></div></div>
+            <div class="conf"><div style="width:40%"></div></div></div>
+        </div>
+      </div>
+      <div class="mock-note">Made-up tickers and companies.</div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="sec-head"><span class="sec-label">More projects</span></div>
+  <div class="table">
+    <div class="prow"><div><span class="st build">In build</span></div><div>
+      <h3>Deal Radar</h3>
+      <p>Watches three buying-group sites and posts new deals to Telegram as soon as they go up.</p>
+      <ul><li>Two of the sites have APIs, the third gets scraped</li><li>Matches the same product across sites by ASIN so payouts can be compared side by side</li><li>Counts card cashback in the margin, so a deal that looks break-even still shows up if it actually pays</li><li>Runs on Railway and refreshes every few minutes</li></ul>
+      <div class="chips"><span>Python</span><span>Scraping</span><span>Telegram</span><span>Railway</span></div>
+    </div></div>
+    <div class="prow"><div><span class="st build">In build</span></div><div>
+      <h3>Video editing platform</h3>
+      <p>Video editing for a UGC creator academy with about 110 members. It started as a Discord ticket bot and turned into a full site.</p>
+      <ul><li>Members buy credit packs, one credit per edited video</li><li>They upload footage and editors pick jobs from a queue</li><li>An admin page counts finished videos per editor for payouts</li><li>24-hour turnaround with one free revision</li></ul>
+      <div class="chips"><span>Claude Code</span><span>Whop</span><span>Job queue</span></div>
+    </div></div>
+    <div class="prow"><div><span class="st live">Live</span></div><div>
+      <h3>J&amp;K Meal Deals bot</h3>
+      <p>A Discord bot that runs group food orders.</p>
+      <ul><li>Orders happen in Discord, payment goes through Stripe, and a webhook confirms it</li><li>Tracks profit per order, remembers people's info, and follows up after delivery</li></ul>
+      <div class="chips"><span>Discord</span><span>Stripe</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="closing" id="contact">
+  <figure class="quote">
+    <blockquote>“Next up: building with Grok.”</blockquote>
+    <figcaption>Happy to walk through any of these on a call.</figcaption>
+    <div class="qactions"><a class="btnw" href="https://x.com/Jynnscales">Message me on X</a><a class="lnk" href="https://github.com/JynnFPS">GitHub: JynnFPS</a></div>
+  </figure>
+</section>
+
+</div></main>
+</div>
+<script>
+{
+const tabs=[...document.querySelectorAll('.tab')];
+const ids=tabs.map(t=>t.getAttribute('href').slice(1));
+const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){const i=ids.indexOf(e.target.id);if(i>-1)tabs.forEach((t,j)=>t.classList.toggle('active',j===i))}}},{rootMargin:'-30% 0px -60% 0px'});
+ids.forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
+}
+</script>
+</body>
+</html>
